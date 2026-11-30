@@ -1,1 +1,407 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b18">
+<title>DemoPay - Payments</title>
+<style>
+:root{
+  --bg:#090b18;
+  --panel:#14182b;
+  --panel2:#1c2138;
+  --purple:#8b5cf6;
+  --pink:#c084fc;
+  --text:#f8f7ff;
+  --muted:#9298b5;
+  --green:#34d399;
+  --red:#fb7185;
+  --border:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box;margin:0}
+body{
+  background:radial-gradient(ellipse at top,#242044 0%,#101225 38%,var(--bg) 78%);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  min-height:100vh;
+  padding:20px 16px 100px;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+#app{max-width:480px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:5px 0 26px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:850;letter-spacing:-1px}
+.logo{
+ width:43px;height:43px;border-radius:15px;
+ background:linear-gradient(135deg,#a78bfa,#6d28d9);
+ display:grid;place-items:center;font-size:23px;
+ box-shadow:0 7px 24px #8b5cf655;
+}
+.demo-tag{font-size:10px;color:#d8c5ff;background:#8b5cf626;border:1px solid #a78bfa55;padding:6px 10px;border-radius:20px;font-weight:800;letter-spacing:1px}
+h1{font-size:25px;letter-spacing:-.8px}
+.sub{color:var(--muted);font-size:13px;margin-top:6px}
+.balance{
+ margin-top:20px;padding:23px;border-radius:25px;
+ background:linear-gradient(135deg,#7041cf,#472c91 60%,#30216c);
+ position:relative;overflow:hidden;
+ box-shadow:0 14px 40px #4c1d9550;
+}
+.balance:after{
+ content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;
+ right:-70px;top:-85px;box-shadow:0 0 0 22px #ffffff08,0 0 0 45px #ffffff05;
+}
+.balance small{color:#e2d7ff;font-size:12px}
+.amount{font-size:37px;font-weight:850;margin:12px 0 17px;letter-spacing:-1px}
+.balance-foot{font-size:11px;color:#e4d8ff}
+.balance button{background:#ffffff20;color:white;border:1px solid #ffffff40;border-radius:20px;padding:7px 12px;font-size:11px}
+.section-title{font-size:16px;font-weight:750;margin:26px 0 13px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.action{
+ background:var(--panel);border:1px solid var(--border);border-radius:19px;
+ padding:15px 4px;text-align:center;color:white;
+}
+.action .ico{font-size:24px;margin-bottom:8px}
+.action span{font-size:10px;color:#d6d5e8}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:21px;padding:17px;margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted);font-size:12px}
+.transaction{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.transaction:last-child{border:0;padding-bottom:0}
+.avatar{width:42px;height:42px;border-radius:15px;background:#8b5cf624;display:grid;place-items:center;font-size:19px}
+.txinfo{flex:1;min-width:0}
+.txname{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.txdate{font-size:10px;color:var(--muted);margin-top:4px}
+.txamount{text-align:right;font-size:13px;font-weight:750}
+.status{font-size:9px;padding:4px 7px;border-radius:15px;display:inline-block;margin-top:5px}
+.success{background:#34d39920;color:var(--green)}
+.pending{background:#fbbf2420;color:#fbbf24}
+.failed{background:#fb718520;color:var(--red)}
+nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:5;
+ background:#0c0e1df2;backdrop-filter:blur(18px);
+ border-top:1px solid var(--border);display:flex;justify-content:center;
+ padding:11px 4px max(13px,env(safe-area-inset-bottom));
+}
+.navinner{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(5,1fr)}
+.navbtn{border:0;background:none;color:#777e9e;font-size:10px;display:grid;gap:5px;justify-items:center}
+.navbtn b{font-size:20px;font-weight:500}
+.navbtn.active{color:#c4a7ff}
+.page{display:none}
+.page.active{display:block}
+.field{margin:15px 0}
+label{display:block;font-size:12px;color:#c5c4d7;margin-bottom:8px}
+input{
+ width:100%;padding:14px;border-radius:13px;background:#0c1020;
+ border:1px solid #303650;color:white;outline:none;
+}
+input:focus{border-color:var(--purple)}
+.primary{
+ width:100%;border:0;padding:15px;border-radius:14px;
+ background:linear-gradient(110deg,#9865f7,#7139d1);
+ color:white;font-weight:800;margin-top:10px;
+ box-shadow:0 7px 20px #7c3aed30;
+}
+.secondary{background:var(--panel2);color:white;border:1px solid var(--border);padding:12px;border-radius:12px}
+.notice{background:#8b5cf619;border:1px solid #8b5cf644;color:#d8c5ff;border-radius:12px;padding:12px;font-size:11px;line-height:1.6;margin:14px 0}
+.empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:13px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.statbox{background:var(--panel2);border-radius:16px;padding:15px}
+.statbox small{color:var(--muted);font-size:11px}
+.statbox strong{display:block;font-size:22px;margin-top:7px}
+.qrbox{height:190px;background:#0c1020;border:1px dashed #666080;border-radius:16px;display:grid;place-items:center;text-align:center;color:var(--muted);overflow:hidden}
+video{width:100%;max-height:220px;object-fit:cover;border-radius:14px}
+hr{border:0;border-top:1px solid var(--border);margin:15px 0}
+footer{text-align:center;color:#686e8a;font-size:10px;margin-top:28px}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand"><div class="logo">↗</div> DemoPay</div>
+ <div class="demo-tag">DEMO MODE</div>
+</header>
+
+<section id="home" class="page active">
+ <p class="muted">Welcome back 👋</p>
+ <h1>Payment Dashboard</h1>
+ <div class="balance">
+  <small>Demo wallet balance</small>
+  <div class="amount" id="balance">₹10,000.00</div>
+  <div class="row">
+   <span class="balance-foot">SIMULATED BALANCE ONLY</span>
+   <button onclick="showPage('pay')">Make payment ↗</button>
+  </div>
+ </div>
+ <div class="section-title">Quick actions</div>
+ <div class="actions">
+  <button class="action" onclick="showPage('pay')"><div class="ico">↗</div><span>Pay</span></button>
+  <button class="action" onclick="showPage('scan')"><div class="ico">▦</div><span>Scan QR</span></button>
+  <button class="action" onclick="showPage('history')"><div class="ico">↻</div><span>History</span></button>
+  <button class="action" onclick="showPage('profile')"><div class="ico">◉</div><span>UPI ID</span></button>
+ </div>
+ <div class="row section-title"><span>Recent transactions</span><button class="secondary" onclick="showPage('history')">View all</button></div>
+ <div class="panel" id="recent"></div>
+ <div class="notice">⚠ Demo only: No real money is stored, sent or received. Every payment is simulated on this device.</div>
+</section>
+
+<section id="pay" class="page">
+ <h1>Send a payment</h1>
+ <p class="sub">Create a simulated payment transaction.</p>
+ <div class="panel">
+  <div class="field"><label>Recipient name</label><input id="recipient" placeholder="e.g. Rahul Kumar" maxlength="50"></div>
+  <div class="field"><label>Recipient UPI ID (sample only)</label><input id="upi" placeholder="name@demo" maxlength="80"></div>
+  <div class="field"><label>Amount (₹)</label><input id="payamount" type="number" placeholder="0.00" min="1" max="100000" step="0.01"></div>
+  <div class="field"><label>Note (optional)</label><input id="note" placeholder="Payment note" maxlength="80"></div>
+  <div class="notice">This form does not connect to UPI or a bank. Do not enter real financial credentials.</div>
+  <button class="primary" onclick="makePayment()">Simulate payment</button>
+ </div>
+</section>
+
+<section id="history" class="page">
+ <h1>Transactions</h1>
+ <p class="sub">Your locally saved demo activity.</p>
+ <div class="panel" id="alltransactions"></div>
+ <button class="secondary" style="width:100%;margin-top:13px" onclick="exportData()">Export demo history</button>
+</section>
+
+<section id="scan" class="page">
+ <h1>QR Scanner</h1>
+ <p class="sub">Scan a DemoPay sample QR code.</p>
+ <div class="panel">
+  <div class="qrbox" id="qrbox"><div>▦<br><br>Camera preview appears here</div></div>
+  <button class="primary" onclick="startScan()">Start camera scanner</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="stopScan()">Stop camera</button>
+  <hr>
+  <div class="field"><label>Or enter demo QR text manually</label><input id="qrtext" placeholder="DEMOPAY:Name:name@demo"></div>
+  <button class="secondary" style="width:100%" onclick="readQR()">Read demo QR text</button>
+  <p class="muted" style="margin-top:12px">Sample format: DEMOPAY:Rahul:rahul@demo</p>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <h1>My profile</h1>
+ <p class="sub">Demo identity and sample UPI ID.</p>
+ <div class="panel">
+  <div class="avatar" style="width:60px;height:60px;font-size:27px">👤</div>
+  <h2 style="margin-top:13px">DemoPay User</h2>
+  <p class="muted">Local demo account</p>
+  <hr>
+  <label>Sample UPI ID</label>
+  <div class="row">
+   <strong id="myupi">user@demopay</strong>
+   <button class="secondary" onclick="copyUPI()">Copy</button>
+  </div>
+  <div class="notice">This is a fictional sample identifier, not a registered UPI address.</div>
+ </div>
+</section>
+
+<section id="admin" class="page">
+ <h1>Admin dashboard</h1>
+ <p class="sub">Local demo analytics – not a secure admin system.</p>
+ <div id="adminlogin" class="panel">
+  <div class="field"><label>Demo admin code</label><input id="adminpin" type="password" placeholder="Enter demo code" inputmode="numeric"></div>
+  <button class="primary" onclick="adminLogin()">Open demo dashboard</button>
+  <p class="muted" style="margin-top:12px">Demo code: 246810</p>
+ </div>
+ <div id="admincontent" style="display:none">
+  <div class="statgrid" style="margin-top:18px">
+   <div class="statbox"><small>Total transactions</small><strong id="totalcount">0</strong></div>
+   <div class="statbox"><small>Successful</small><strong id="successcount">0</strong></div>
+   <div class="statbox"><small>Pending</small><strong id="pendingcount">0</strong></div>
+   <div class="statbox"><small>Failed</small><strong id="failedcount">0</strong></div>
+   <div class="statbox" style="grid-column:span 2"><small>Total simulated successful payments</small><strong id="totalvolume">₹0.00</strong></div>
+  </div>
+  <div class="panel">
+   <div class="row"><strong>All demo activity</strong><button class="secondary" onclick="render()">Refresh</button></div>
+   <div id="admintransactions"></div>
+  </div>
+  <button class="secondary" style="width:100%;margin-top:12px" onclick="adminLogout()">Close admin view</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="clearHistory()">Clear local demo history</button>
+ </div>
+</section>
+
+<footer>DemoPay © 2026 · Educational simulation only</footer>
+</div>
+
+<nav><div class="navinner">
+ <button class="navbtn active" data-page="home" onclick="showPage('home')"><b>⌂</b>Home</button>
+ <button class="navbtn" data-page="pay" onclick="showPage('pay')"><b>↗</b>Pay</button>
+ <button class="navbtn" data-page="scan" onclick="showPage('scan')"><b>▦</b>Scan</button>
+ <button class="navbtn" data-page="history" onclick="showPage('history')"><b>↻</b>History</button>
+ <button class="navbtn" data-page="admin" onclick="showPage('admin')"><b>⚙</b>Admin</button>
+</div></nav>
+
+<script>
+const KEY="demopay_demo_transactions_v1";
+let transactions=[];
+let scanner=null;
+let cameraStream=null;
+let adminOpen=false;
+
+function loadData(){
+ try{
+  const data=JSON.parse(localStorage.getItem(KEY)||"[]");
+  transactions=Array.isArray(data)?data:[];
+ }catch(e){transactions=[]}
+}
+function saveData(){
+ try{localStorage.setItem(KEY,JSON.stringify(transactions))}
+ catch(e){alert("Could not save data on this device.")}
+}
+function money(n){
+ return "₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showPage(name){
+ stopScan();
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(name).classList.add("active");
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ if(name==="home"||name==="history"||name==="admin")render();
+ window.scrollTo(0,0);
+}
+function validUPI(v){
+ return /^[a-zA-Z0-9._-]{2,50}@[a-zA-Z0-9.-]{2,30}$/.test(v);
+}
+function makePayment(){
+ const recipient=document.getElementById("recipient").value.trim();
+ const upi=document.getElementById("upi").value.trim();
+ const amount=Number(document.getElementById("payamount").value);
+ const note=document.getElementById("note").value.trim();
+ if(recipient.length<2)return alert("Enter a recipient name.");
+ if(!validUPI(upi))return alert("Enter a sample UPI ID such as rahul@demo.");
+ if(!Number.isFinite(amount)||amount<=0||amount>100000)return alert("Enter a valid amount between ₹1 and ₹1,00,000.");
+ if(!confirm("Simulate a payment of "+money(amount)+" to "+recipient+"? No real money will be transferred."))return;
+ const statuses=["SUCCESS","PENDING","FAILED"];
+ const status=statuses[Math.floor(Math.random()*statuses.length)];
+ const tx={
+  id:"DP"+Date.now().toString(36).toUpperCase(),
+  recipient,upi,amount,note,status,
+  created:new Date().toISOString()
+ };
+ transactions.unshift(tx);
+ saveData();
+ document.getElementById("recipient").value="";
+ document.getElementById("upi").value="";
+ document.getElementById("payamount").value="";
+ document.getElementById("note").value="";
+ render();
+ alert("Demo transaction created: "+status+"\nReference: "+tx.id);
+ showPage("history");
+}
+function statusClass(s){return s==="SUCCESS"?"success":s==="PENDING"?"pending":"failed"}
+function txHTML(t){
+ return `<div class="transaction">
+ <div class="avatar">↗</div>
+ <div class="txinfo">
+ <div class="txname">${escapeHTML(t.recipient)}</div>
+ <div class="txdate">${new Date(t.created).toLocaleString()} · ${escapeHTML(t.id)}</div>
+ <span class="status ${statusClass(t.status)}">${escapeHTML(t.status)}</span>
+ </div>
+ <div class="txamount">${money(t.amount)}</div>
+ </div>`;
+}
+function render(){
+ const recent=document.getElementById("recent");
+ const all=document.getElementById("alltransactions");
+ if(recent)recent.innerHTML=transactions.length?transactions.slice(0,4).map(txHTML).join(""):'<div class="empty">No transactions yet.<br>Try a demo payment!</div>';
+ if(all)all.innerHTML=transactions.length?transactions.map(txHTML).join(""):'<div class="empty">No transactions yet.</div>';
+ const count=transactions.length;
+ const success=transactions.filter(t=>t.status==="SUCCESS");
+ const pending=transactions.filter(t=>t.status==="PENDING");
+ const failed=transactions.filter(t=>t.status==="FAILED");
+ const total=success.reduce((sum,t)=>sum+Number(t.amount),0);
+ setText("totalcount",count);
+ setText("successcount",success.length);
+ setText("pendingcount",pending.length);
+ setText("failedcount",failed.length);
+ setText("totalvolume",money(total));
+ const at=document.getElementById("admintransactions");
+ if(at)at.innerHTML=transactions.length?transactions.map(txHTML).join(""):'<div class="empty">No demo activity.</div>';
+}
+function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
+function adminLogin(){
+ if(document.getElementById("adminpin").value!=="246810"){
+  alert("Incorrect demo code.");return;
+ }
+ adminOpen=true;
+ document.getElementById("adminlogin").style.display="none";
+ document.getElementById("admincontent").style.display="block";
+ render();
+}
+function adminLogout(){
+ adminOpen=false;
+ document.getElementById("adminlogin").style.display="block";
+ document.getElementById("admincontent").style.display="none";
+ document.getElementById("adminpin").value="";
+}
+function clearHistory(){
+ if(!confirm("Delete all locally stored demo transactions?"))return;
+ transactions=[];saveData();render();
+}
+function copyUPI(){
+ const value="user@demopay";
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(value).then(()=>alert("Sample ID copied.")).catch(()=>alert(value));
+ }else alert(value);
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(transactions,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="demopay-demo-history.json";a.click();
+ URL.revokeObjectURL(url);
+}
+async function startScan(){
+ const box=document.getElementById("qrbox");
+ if(!("BarcodeDetector" in window)){
+  box.textContent="QR camera detection is not supported here. Use the manual demo QR text field below.";
+  return;
+ }
+ try{
+  const supported=await BarcodeDetector.getSupportedFormats();
+  if(!supported.includes("qr"))throw new Error("QR detection unavailable");
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  box.innerHTML='<video id="cam" autoplay playsinline></video>';
+  const video=document.getElementById("cam");
+  video.srcObject=cameraStream;
+  await video.play();
+  scanner=new BarcodeDetector({formats:["qr_code"]});
+  scanFrame();
+ }catch(e){
+  stopScan();box.textContent="Camera unavailable. Check camera permission or enter sample QR text manually.";
+ }
+}
+async function scanFrame(){
+ if(!scanner||!cameraStream)return;
+ try{
+  const video=document.getElementById("cam");
+  if(video&&video.readyState>=2){
+   const codes=await scanner.detect(video);
+   if(codes.length){document.getElementById("qrtext").value=codes[0].rawValue;readQR();stopScan();return;}
+  }
+ }catch(e){}
+ requestAnimationFrame(scanFrame);
+}
+function stopScan(){
+ scanner=null;
+ if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+}
+function readQR(){
+ const raw=document.getElementById("qrtext").value.trim();
+ const parts=raw.split(":");
+ if(parts.length!==3||parts[0]!=="DEMOPAY"||!validUPI(parts[2])){
+  alert("Invalid demo QR. Expected DEMOPAY:Name:name@demo");return;
+ }
+ document.getElementById("recipient").value=parts[1];
+ document.getElementById("upi").value=parts[2];
+ showPage("pay");
+}
+loadData();
+render();
+</script>
+</body>
+</html>
+
