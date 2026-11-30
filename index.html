@@ -113,6 +113,188 @@ input:focus{border-color:var(--purple)}
 video{width:100%;max-height:220px;object-fit:cover;border-radius:14px}
 hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 footer{text-align:center;color:#686e8a;font-size:10px;margin-top:28px}
+
+/* ===== DEMOPAY PREMIUM ANIMATIONS ===== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  animation: appFade 0.8s ease both;
+}
+
+@keyframes appFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Page transitions */
+.page.active {
+  display: block;
+  animation: pageEnter 0.4s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Button tap animation */
+button {
+  transition:
+    transform .18s ease,
+    box-shadow .25s ease,
+    background .25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active {
+  transform: scale(.94);
+}
+
+/* Ripple animation */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,.3);
+  transform: scale(0);
+  animation: rippleEffect .55s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes rippleEffect {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Make buttons support ripple */
+button {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Wallet glow */
+.balance {
+  animation: walletGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes walletGlow {
+  from {
+    box-shadow: 0 12px 35px #4c1d9540;
+  }
+  to {
+    box-shadow: 0 15px 45px #a78bfa65;
+  }
+}
+
+/* Quick action hover and tap */
+.action {
+  transition: transform .25s ease,
+              background .25s ease,
+              border-color .25s ease;
+}
+
+.action:active {
+  transform: scale(.91);
+  background: #292044;
+}
+
+/* Icon animation */
+.ico {
+  transition: transform .3s cubic-bezier(.2,.8,.2,1);
+}
+
+.action:active .ico {
+  transform: scale(1.3) rotate(-8deg);
+}
+
+/* Navigation animation */
+.navbtn {
+  transition: color .25s ease, transform .25s ease;
+}
+
+.navbtn:active {
+  transform: translateY(-4px) scale(.95);
+}
+
+.navbtn.active b {
+  animation: navPop .35s ease;
+}
+
+@keyframes navPop {
+  50% { transform: scale(1.3); }
+}
+
+/* Panel entrance */
+.panel {
+  animation: panelEnter .5s ease both;
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Transaction animation */
+.transaction {
+  animation: transactionEnter .4s ease both;
+}
+
+@keyframes transactionEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Primary button glow */
+.primary {
+  transition: all .25s ease;
+}
+
+.primary:active {
+  box-shadow: 0 0 25px #a78bfa90;
+}
+
+/* Input focus animation */
+input {
+  transition: border-color .25s ease,
+              box-shadow .25s ease;
+}
+
+input:focus {
+  box-shadow: 0 0 0 3px #8b5cf625;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -399,7 +581,36 @@ function readQR(){
  document.getElementById("upi").value=parts[2];
  showPage("pay");
 }
-loadData();
+
+/* ===== DEMOPAY TOUCH ANIMATIONS ===== */
+
+document.addEventListener("click", function(e) {
+  const button = e.target.closest("button");
+
+  if (!button) return;
+
+  const rect = button.getBoundingClientRect();
+
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+
+  const size = Math.max(rect.width, rect.height);
+
+  ripple.style.width = size + "px";
+  ripple.style.height = size + "px";
+
+  ripple.style.left =
+    (e.clientX - rect.left - size / 2) + "px";
+
+  ripple.style.top =
+    (e.clientY - rect.top - size / 2) + "px";
+
+  button.appendChild(ripple);
+
+  setTimeout(() => ripple.remove(), 600);
+});
+
+  loadData();
 render();
 </script>
 </body>
